@@ -6,6 +6,7 @@
     <title>Bomberos y Protección Civil - Santiago Tulantepec</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link href="https://cdn.jsdelivr.net/npm/@n8n/chat/dist/style.css" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <style>
@@ -185,6 +186,11 @@
             width: 100%;
             overflow-x: auto;
             -webkit-overflow-scrolling: touch;
+        }
+
+        #n8n-chat-container .n8n-chat {
+            height: 500px;
+            width: 100%;
         }
 
         @media (max-width: 768px) {
@@ -572,37 +578,16 @@
                 <!-- ASISTENTE IA -->
                 <div class="tab-pane fade" id="apartado-ia">
                     <div class="card card-contenedor shadow-lg border-0">
-                        <div class="card-header bg-dark text-white py-3">
+                        <div class="card-header bg-dark text-white py-3 d-flex justify-content-between align-items-center">
                             <h5 class="m-0 fw-bold fs-6"><i class="bi bi-stars text-danger me-2"></i>ASISTENTE IA</h5>
+                            <span class="badge bg-secondary" id="estadoChatIA">Cargando...</span>
                         </div>
                         <div class="card-body p-3">
                             <!-- Contenedor donde n8n inyectará el chat embebido -->
-                            <div id="n8n-chat-container" style="min-height: 500px;"></div>
+                            <div id="n8n-chat-container" style="min-height: 500px; width: 100%;"></div>
                         </div>
                     </div>
                 </div>
-
-                <!-- Script para inicializar el chat embebido de n8n -->
-                <script type="module">
-                    import { createChat } from 'https://cdn.jsdelivr.net/npm/@n8n/chat/dist/chat.bundle.es.js';
-
-                    createChat({
-                        webhookUrl: 'https://abisita.app.n8n.cloud/webhook/ceaeec43-8f35-4b48-b5fe-4b03f81b8bc9/chat',
-                        target: '#n8n-chat-container',
-                        mode: 'window', // O 'fullscreen' si prefieres que ocupe todo el espacio de la tarjeta
-                        showWelcomeScreen: true,
-                        initialMessages: [
-                            '¡Hola! Soy el asistente operativo de Bomberos y Protección Civil. ¿En qué puedo ayudarte hoy?'
-                        ],
-                        i18n: {
-                            en: {
-                                title: 'Asistente IA',
-                                subtitle: 'H. Cuerpo de Bomberos',
-                                placeholder: 'Escribe tu pregunta...',
-                            },
-                        },
-                    });
-                </script>
 
                 <!-- BIBLIOGRAFÍA -->
                 <div class="tab-pane fade" id="apartado-bibliografia">
@@ -640,6 +625,40 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script type="module">
+        import { createChat } from 'https://cdn.jsdelivr.net/npm/@n8n/chat/dist/chat.bundle.es.js';
+
+        const badgeIA = document.getElementById('estadoChatIA');
+
+        try {
+            createChat({
+                webhookUrl: 'https://abisita.app.n8n.cloud/webhook/ceaeec43-8f35-4b48-b5fe-4b03f81b8bc9/chat',
+                target: '#n8n-chat-container',
+                mode: 'fullscreen',
+                showWelcomeScreen: true,
+                initialMessages: [
+                    '¡Hola! Soy el asistente operativo de Bomberos y Protección Civil. ¿En qué puedo ayudarte hoy?'
+                ],
+                i18n: {
+                    en: {
+                        title: 'Asistente IA',
+                        subtitle: 'H. Cuerpo de Bomberos',
+                        placeholder: 'Escribe tu pregunta...',
+                    },
+                },
+            });
+            if (badgeIA) {
+                badgeIA.className = 'badge bg-success';
+                badgeIA.textContent = 'Listo';
+            }
+        } catch (err) {
+            console.error('Error al inicializar chat n8n:', err);
+            if (badgeIA) {
+                badgeIA.className = 'badge bg-danger';
+                badgeIA.textContent = 'Error de carga';
+            }
+        }
+    </script>
     <script>
         const URL_PRODUCCION = "https://bomberos-santiago-i0ua.onrender.com";
         let usuarioActual = null;
@@ -1040,7 +1059,6 @@
 
             const estado = {
                 meses: {},
-                geminiApiKey: document.getElementById('geminiApiKey')?.value || '',
                 novedades: {
                     guardia: document.getElementById('nov-guardia')?.value || '',
                     cabinero: document.getElementById('nov-cabinero')?.value || '',
@@ -1070,7 +1088,6 @@
             }
             try {
                 const est = JSON.parse(guardado);
-                if(est.geminiApiKey) document.getElementById('geminiApiKey').value = est.geminiApiKey;
                 if(est.novedades) {
                     document.getElementById('nov-guardia').value = est.novedades.guardia || '';
                     document.getElementById('nov-cabinero').value = est.novedades.cabinero || '';
